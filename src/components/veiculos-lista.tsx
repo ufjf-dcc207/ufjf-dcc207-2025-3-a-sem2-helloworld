@@ -3,6 +3,8 @@ import VeiculosCard, {type VeiculosProps } from './Veiculos-cards'
 import DataVeiculos from '../data/veiculos.json'
 import { VeiculosFiltro } from './Veiculos-Filtro'  
 import { useState, useMemo } from 'react'
+import VeiculosBusca from './Veiculos-Busca'
+import ModalDetalhes, { type ReservaInfo } from './ModalDetalhes';
 
 
 interface FiltroState {
@@ -14,6 +16,12 @@ interface FiltroState {
 
 export default function VeiculosLista() {
   const veiculos = DataVeiculos as VeiculosProps[];
+  
+  
+   //atualiza o termo de busca
+   const handleBuscar = (busca: string) => {
+    setFiltros(prev => ({ ...prev, busca }));
+  };
 
   const [filtros, setFiltros] = useState<FiltroState>({
     categoria: 'todos',
@@ -22,6 +30,9 @@ export default function VeiculosLista() {
     busca: '',
   });
 
+  const [veiculoModal, setVeiculoModal] = useState<VeiculosProps | null>(null);
+
+  //atualiza os filtros
   const handleFiltrar = (novosFiltros: Partial<FiltroState>) => {
     setFiltros(prev => ({ ...prev, ...novosFiltros }));
   };
@@ -35,6 +46,31 @@ export default function VeiculosLista() {
     });
   };
 
+  const abrirModalDetalhes = (veiculo: VeiculosProps) => {
+    setVeiculoModal(veiculo);
+  };
+
+   const fecharModalDetalhes = () => {
+    setVeiculoModal(null);
+  };
+
+  const processarReserva = (reservaInfo: ReservaInfo) => {
+    
+    alert(`
+      Reserva realizada com sucesso!
+      
+      Veículo: ${reservaInfo.veiculoNome}
+      Período: ${reservaInfo.dataInicio} até ${reservaInfo.dataFim}
+      Dias: ${reservaInfo.dias}
+      Total: R$ ${reservaInfo.precoTotal.toFixed(2)}
+      
+      Obrigado por escolher a AlugaFácil.com!
+    `);
+    
+    fecharModalDetalhes();
+  };
+  
+  // useMemo: otimização - recalcula veículos filtrados apenas quando veiculos ou filtros mudam
   const veiculosFiltrados = useMemo(() => {
     return veiculos.filter(veiculo => {
    
@@ -49,8 +85,18 @@ export default function VeiculosLista() {
       
       if (filtros.disponivel && veiculo.disponivel === 0) {
         return false;
+  
       }
-      return true;
+      if (filtros.busca) {
+        const buscaLower = filtros.busca.toLowerCase();
+        if (
+          !veiculo.nome.toLowerCase().includes(buscaLower) &&
+          !veiculo.categoria.toLowerCase().includes(buscaLower)
+        ) {
+          return false;
+        }
+      }
+      return true; //Se passou por todos os filtros, inclui no resultado
     });
   }, [veiculos, filtros]);
  
@@ -60,6 +106,11 @@ export default function VeiculosLista() {
       <h2>Nossos Veículos</h2>
       
       <div className="controles-busca">
+         <VeiculosBusca 
+          veiculos={veiculos} 
+          onBuscar={handleBuscar}
+          valorBusca={filtros.busca}
+        />
         <VeiculosFiltro
           onFiltrar={handleFiltrar}
           filtrosAtuais={filtros}
@@ -80,6 +131,7 @@ export default function VeiculosLista() {
             <VeiculosCard 
               key={v.id} 
               {...v} 
+              onVerDetalhes={() => abrirModalDetalhes(v)}
             />
           ))}
         </div>
@@ -88,6 +140,12 @@ export default function VeiculosLista() {
       <div className="contador-resultados">
         {veiculosFiltrados.length} de {veiculos.length} veículos
       </div>
+
+      <ModalDetalhes
+        veiculo={veiculoModal}
+        onClose={fecharModalDetalhes}
+        onReservar={processarReserva}
+      />
     </section>
   );
 }

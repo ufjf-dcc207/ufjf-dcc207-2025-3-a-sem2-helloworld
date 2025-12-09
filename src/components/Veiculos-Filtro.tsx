@@ -1,4 +1,4 @@
-import '../styles/veiculos-filtro.css';
+import '../styles/Veiculos-Filtro.css';
 
 interface FiltroProps {
   onFiltrar: (filtros: { categoria?: string; precoMax?: number; disponivel?: boolean }) => void;
@@ -13,14 +13,15 @@ interface FiltroProps {
 export function VeiculosFiltro({ onFiltrar, filtrosAtuais, onLimparFiltros }: FiltroProps) {
   const categorias = ['todos', 'Econômico', 'SUV', 'Compacto', 'APC'];
 
+  //handler seleção categoria
   const handleCategoriaChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onFiltrar({categoria: e.target.value});
   }
-
+    //handler preço máximo slider
     const handlePrecoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         onFiltrar({precoMax: Number(e.target.value)});
     }
-
+    //handler disponibilidade checkbox
     const handleDisponivelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         onFiltrar({disponivel: e.target.checked});
     };
@@ -33,10 +34,10 @@ export function VeiculosFiltro({ onFiltrar, filtrosAtuais, onLimparFiltros }: Fi
                 <label>Categoria:</label>
                 <select 
                 
-                value={filtrosAtuais.categoria}
+                value={filtrosAtuais.categoria} 
                 onChange={handleCategoriaChange}
                 >
-                    {categorias.map((cat) => (
+                    {categorias.map((cat) => ( 
                         <option key={cat} value={cat}>
                             {cat === 'todos' ? 'Todos' : cat}
                         </option>

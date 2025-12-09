@@ -9,9 +9,19 @@ export interface VeiculosProps {
   disponivel: number;
   assentos: number;
   bagagem: number;
+  onVerDetalhes?: () => void;//NOVO
 }
 
-export default function VeiculosCard({ nome, categoria, preco, imagem, disponivel, assentos, bagagem }: VeiculosProps) {
+export default function VeiculosCard({ 
+  nome,
+  categoria, 
+  preco, 
+  imagem, 
+  disponivel, 
+  assentos, 
+  bagagem,
+  onVerDetalhes //NOVO;
+}: VeiculosProps) {
   const Disponivel = disponivel > 0;
 
   return (
@@ -25,7 +35,7 @@ export default function VeiculosCard({ nome, categoria, preco, imagem, disponive
         <>
           <p className="preco">R$ {preco}/dia</p>
           <p className="disponivel">{disponivel} unidade{disponivel > 1 ? 's' : ''} disponíve{disponivel > 1 ? 'is' : 'l'}</p>
-          <button className="btn-secondario">Detalhes</button>
+          <button className="btn-secondario" onClick={onVerDetalhes}>Detalhes</button> 
         </>
       ) : (
         <p className="indisponivel">Indisponível</p>
